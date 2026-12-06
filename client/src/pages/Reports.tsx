@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Layout, PageHeader } from "@/components/Layout";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { formatDate } from "@/lib/utils";
 import type { Report } from "@shared/schema";
 
 export function Reports() {
+  const { user } = useAuth();
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState<number | null>(null);
@@ -118,6 +120,7 @@ export function Reports() {
                       {report.companyName.slice(0, 2).toUpperCase()}
                     </span>
                   </div>
+                  {user?.isAdmin && (
                   <button
                     onClick={(e) => handleDelete(report.id, e)}
                     disabled={deleting === report.id}
@@ -134,6 +137,7 @@ export function Reports() {
                       </svg>
                     )}
                   </button>
+                  )}
                 </div>
 
                 <h3 className="font-display text-base font-bold text-[var(--text-primary)] mb-1 group-hover:text-[var(--primary)] transition-colors">

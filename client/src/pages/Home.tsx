@@ -23,6 +23,10 @@ export function Home() {
       const { report } = await api.reports.generate(company.trim());
       navigate(`/reports/${report.companySlug}`);
     } catch (err: any) {
+      if (err?.status === 401) {
+        navigate("/login?next=/");
+        return;
+      }
       setError(err.message ?? "Something went wrong. Please try again.");
       setLoading(false);
     }

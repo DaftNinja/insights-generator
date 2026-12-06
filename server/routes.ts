@@ -7,7 +7,14 @@ import {
 import { generateReport, generateSalesEnablement, generateInvestorPresentation } from "./claude.js";
 import { writeAuditLog } from "./auth.js";
 
+import { requireAuth, requireAdmin } from "./authRoutes.js";
+
 export const router = Router();
+
+// Every route on this router serves or spends against paid LLM calls, so a
+// signed-in session is required. /api/health and /api/auth are mounted
+// separately in index.ts and stay public.
+router.use(requireAuth);
 
 // ─── Request helpers ──────────────────────────────────────────────────────────
 
@@ -151,7 +158,7 @@ router.post("/reports/:slug/investor-presentation", async (req, res) => {
   }
 });
 
-router.delete("/reports/:id", async (req, res) => {
+router.delete("/reports/:id", requireAdmin, async (req, res) => {
   const id = parseInt(req.params.id);
   if (isNaN(id)) return res.status(400).json({ error: "Invalid ID" });
 

@@ -32,10 +32,15 @@ app.get("/api/health", (_req, res) => {
 
 // ─── Session (must be set up before API routes that use it) ──────────────────
 
+const SESSION_SECRET = process.env.SESSION_SECRET ?? (IS_PROD ? "" : "1giglabs-dev-secret-change-in-prod");
+if (!SESSION_SECRET) {
+  throw new Error("SESSION_SECRET must be set in production");
+}
+
 const PgStore = connectPgSimple(session);
 const sessionMiddleware = session({
   store: new PgStore({ pool, createTableIfMissing: true }),
-  secret: process.env.SESSION_SECRET ?? "1giglabs-dev-secret-change-in-prod",
+  secret: SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   cookie: {
