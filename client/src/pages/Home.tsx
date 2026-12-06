@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { useLocation } from "wouter";
 import { Layout } from "@/components/Layout";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 
 const EXAMPLE_COMPANIES = [
   "Apple", "Microsoft", "HSBC", "Barclays",
@@ -10,6 +11,7 @@ const EXAMPLE_COMPANIES = [
 
 export function Home() {
   const [, navigate] = useLocation();
+  const { refresh } = useAuth();
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -23,6 +25,12 @@ export function Home() {
       const { report } = await api.reports.generate(company.trim());
       navigate(`/reports/${report.companySlug}`);
     } catch (err: any) {
+      if (err?.status === 401) {
+        // Clear any stale signed-in state first, or Login will bounce straight back here.
+        await refresh();
+        navigate("/login?next=/");
+        return;
+      }
       setError(err.message ?? "Something went wrong. Please try again.");
       setLoading(false);
     }
